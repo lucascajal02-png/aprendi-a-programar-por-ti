@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>por ti aprendi a programar ❤️</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; font-family: 'Segoe UI', sans-serif; overflow: hidden;
+            background: linear-gradient(-45deg, #ffc107, #ff4081, #ff80ab, #ffebee);
+            background-size: 400% 400%; animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #contador {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(255, 255, 255, 0.95); padding: 12px;
+            border-radius: 15px; font-size: 13px; color: #d32f2f;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #ff4081; z-index: 100;
+            text-align: center;
+        }
+
+        .reloj { display: block; font-size: 17px; color: #ff4081; font-weight: bold; }
+
+        .container {
+            text-align: center; background: rgba(255, 255, 255, 0.95);
+            padding: 25px; border-radius: 30px; box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            z-index: 10; width: 85%; max-width: 380px;
+        }
+
+        .foto-pareja {
+            width: 100%; max-width: 260px; border-radius: 20px;
+            border: 5px solid #ff4081; margin: 15px 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Contenedor de botones corregido */
+        .buttons { 
+            margin-top: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 20px; 
+            min-height: 60px;
+        }
+
+        button { 
+            padding: 12px 28px; 
+            font-size: 18px; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: transform 0.2s;
+        }
+        
+        #siBtn { background-color: #ff4081; color: white; position: relative; z-index: 11; }
+        
+        #noBtn { 
+            background-color: #757575; 
+            color: white; 
+            position: relative; /* Empieza normal, no encima */
+            z-index: 12;
+            transition: all 0.2s ease-out;
+            touch-action: none; /* Evita scroll al tocar en móvil */
+        }
+
+        /* --- SOBRE --- */
+        .envelope-wrapper { position: relative; width: 190px; height: 125px; margin: 40px auto 0; background-color: #ff80ab; cursor: pointer; }
+        .envelope-base { position: absolute; width: 100%; height: 100%; background-color: #ff80ab; z-index: 1; }
+        .letter { position: absolute; bottom: 5px; left: 5%; width: 90%; height: 90%; background: white; z-index: 2; transition: all 0.8s ease-in-out; padding: 12px; box-sizing: border-box; font-size: 11px; opacity: 0; color: #333; }
+        .envelope-front { position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-style: solid; border-width: 0 95px 72px 95px; border-color: transparent transparent #ff4081 transparent; z-index: 4; }
+        .envelope-side-left { position: absolute; bottom: 0; left: 0; border-style: solid; border-width: 62px 0 62px 95px; border-color: transparent transparent transparent #ff70a6; z-index: 3; }
+        .envelope-side-right { position: absolute; bottom: 0; right: 0; border-style: solid; border-width: 62px 95px 62px 0; border-color: transparent #ff70a6 transparent transparent; z-index: 3; }
+        .flap { position: absolute; top: 0; left: 0; border-style: solid; border-width: 72px 95px 0 95px; border-color: #d81b60 transparent transparent transparent; transform-origin: top; transition: all 0.5s ease; z-index: 5; display: flex; justify-content: center; }
+        .heart-seal { position: absolute; top: -18px; font-size: 28px; z-index: 6; transition: 0.5s; }
+
+        .envelope-wrapper.open .flap { transform: rotateX(180deg); }
+        .envelope-wrapper.open .heart-seal { transform: translateY(-10px) rotateX(180deg); opacity: 0.2; }
+        .envelope-wrapper.open .letter { transform: translateY(-90px); height: 180px; width: 240px; left: -25px; z-index: 6; font-size: 14px; opacity: 1; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+        .heart-animation { position: absolute; color: #ff4081; font-size: 20px; animation: fall linear forwards; pointer-events: none; z-index: 20; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="contador">Cargando...</div>
+    <audio id="musicaAmor" loop><source src="demarco.mp3" type="audio/mpeg"></audio>
+
+    <div class="container" id="mainContainer">
+        <h1>te quieres casar conmigo hemocha? ❤️</h1>
+        <img src="5f68f665fd66d59cb9196df814775650.jpg" class="foto-pareja" alt="Nosotros">
+        <div class="buttons">
+            <button id="siBtn">¡SÍ!</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        // Contador
+        const fechaInicio = new Date(2023, 1, 14, 0, 0, 0); 
+        function actualizarContador() {
+            const ahora = new Date();
+            const diferencia = ahora - fechaInicio;
+            const anios = Math.floor(diferencia / (1000 * 60 * 60 * 24 * 365.25));
+            const diasTotal = Math.floor(diferencia / (1000 * 60 * 60 * 24));
+            const diasRestantes = diasTotal % 365;
+            const h = Math.floor((diferencia / (1000 * 60 * 60)) % 24).toString().padStart(2, '0');
+            const m = Math.floor((diferencia / (1000 * 60)) % 60).toString().padStart(2, '0');
+            const s = Math.floor((diferencia / 1000) % 60).toString().padStart(2, '0');
+            document.getElementById('contador').innerHTML = `<strong>Juntos:</strong> ${anios}a y ${diasRestantes}d<br><span class="reloj">${h}:${m}:${s}</span>`;
+        }
+        setInterval(actualizarContador, 1000);
+        actualizarContador();
+
+        const noBtn = document.getElementById('noBtn');
+        const siBtn = document.getElementById('siBtn');
+        const musica = document.getElementById('musicaAmor');
+
+        // Función de escape mejorada
+        function escapar() {
+            // Activa el modo "vuelo" la primera vez
+            if (noBtn.style.position !== 'fixed') {
+                noBtn.style.position = 'fixed';
+            }
+
+            const rango = 130; 
+            const rect = noBtn.getBoundingClientRect();
+            
+            let nuevoX = rect.left + (Math.random() * 2 - 1) * rango;
+            let nuevoY = rect.top + (Math.random() * 2 - 1) * rango;
+
+            const pad = 40;
+            nuevoX = Math.max(pad, Math.min(nuevoX, window.innerWidth - rect.width - pad));
+            nuevoY = Math.max(pad, Math.min(nuevoY, window.innerHeight - rect.height - pad));
+
+            noBtn.style.left = `${nuevoX}px`; 
+            noBtn.style.top = `${nuevoY}px`;
+        }
+
+        noBtn.addEventListener('mouseover', escapar);
+        noBtn.addEventListener('touchstart', (e) => { 
+            e.preventDefault(); 
+            escapar(); 
+        });
+
+        siBtn.addEventListener('click', () => {
+            musica.play().catch(e => console.log("Audio listo"));
+            document.getElementById('mainContainer').innerHTML = `
+                <h1 style="color: #ff4081; font-size: 1.3rem;">¡Sabía que dirías que sí! 😍</h1>
+                <div class="envelope-wrapper" id="sobreWrapper" onclick="abrirCarta()">
+                    <div class="flap"><div class="heart-seal">❤️</div></div>
+                    <div class="envelope-base"></div>
+                    <div class="letter">
+                        <strong style="color: #ff4081;">Para mi amor:</strong><br><br>
+                        Me has hecho el hombre más feliz del mundo...<br>
+                        Gracias por estos 3 años.<br><br>
+                        Para <strong>Samantha</strong>. ❤️
+                    </div>
+                    <div class="envelope-front"></div>
+                    <div class="envelope-side-left"></div>
+                    <div class="envelope-side-right"></div>
+                </div>
+                <p style="font-size: 12px; color: #ff4081; margin-top: 25px; font-weight: bold;">(Toca la carta para abrirla)</p>
+            `;
+            lanzarCorazones();
+            noBtn.style.display = 'none';
+        });
+
+        function abrirCarta() { document.getElementById('sobreWrapper').classList.toggle('open'); }
+
+        function lanzarCorazones() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-animation');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-5vh';
+                heart.style.animationDuration = Math.random() * 2 + 2 + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 4000);
+            }, 350);
+        }
+    </script>
+</body>
+</html>
